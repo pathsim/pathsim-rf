@@ -526,7 +526,7 @@ class CircuitModel:
         for eps in (0.0, 1e-15, 1e-12, 1e-9, 1e-6):
             try:
                 matrix = mat if eps == 0.0 else mat + eps * np.eye(mat.shape[0])
-                factor = splu(sps.csc_matrix(matrix))
+                factor = splu(sps.csc_array(matrix))
                 columns = [
                     np.asarray(factor.solve(np.asarray(column, dtype=float)), dtype=float)
                     for column in rhs_2d.T
