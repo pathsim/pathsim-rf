@@ -31,7 +31,7 @@ def _source_matrix(builder):
 
     Returns
     -------
-    B : scipy.sparse.csr_matrix, shape (n, number of sources)
+    B : scipy.sparse.csr_array, shape (n, number of sources)
         superposition matrix, one column per source
     """
     n = builder.number_intensities + builder.size
@@ -49,12 +49,12 @@ def _source_matrix(builder):
             data, (rows,) = builder.build_second_member(check=False)
             col = np.zeros(n)
             np.add.at(col, rows, data)
-            cols.append(sp.csc_matrix(col.reshape(-1, 1)))
+            cols.append(sp.csc_array(col.reshape(-1, 1)))
     finally:
         builder.current_source_data, builder.voltage_source_data = saved
         builder.build_second_member(check=False)
 
-    return sp.hstack(cols, format="csr") if cols else sp.csr_matrix((n, 0))
+    return sp.hstack(cols, format="csr") if cols else sp.csr_array((n, 0))
 
 
 # BLOCKS ================================================================================
@@ -309,8 +309,8 @@ class NetlistCircuit(SparseLinearDAE):
             labels.append(f"I({name})")
 
         ny = len(labels)
-        C = sp.csr_matrix((vals, (rows, cols)), shape=(ny, n))
-        D = sp.csr_matrix((np.ones(len(drows)), (drows, dcols)), shape=(ny, len(self.input_names)))
+        C = sp.csr_array((vals, (rows, cols)), shape=(ny, n))
+        D = sp.csr_array((np.ones(len(drows)), (drows, dcols)), shape=(ny, len(self.input_names)))
         self.output_names = labels
 
         #initial condition by name
