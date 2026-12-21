@@ -68,7 +68,15 @@ class TestNetlistCircuitPorts(unittest.TestCase):
             )
         self.assertEqual(len(blk.inputs), 1)
         self.assertEqual(len(blk.outputs), 5)
-
+        
+    def test_system_matrices_are_sparse_arrays(self):
+        import scipy.sparse as sp
+        blk = NetlistCircuit(RC + "I1 0 out 1m\n")
+        for name in ("S1", "S2", "B", "C", "D", "_P", "_S2r"):
+            with self.subTest(name=name):
+                self.assertIsInstance(getattr(blk, name), sp.sparray)
+        self.assertEqual(blk.B.shape, (blk.n, 2))
+        
     def test_input_order_voltage_then_current_sources(self):
         net = RC + "I1 0 out 1m\nV2 x 0 0\nRx x out 1\n"
         blk = NetlistCircuit(net)
